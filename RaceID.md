@@ -102,7 +102,7 @@ SCseqクラスで定義されたsc@expdata, sc@ndata, sc@fdataの各スロット
 ```
 「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。  
 filterdataメソッドは49-72行目に記述されている。  
-52-56行目では、filterdataメソッドを呼び出した時に、指定した引数（オプション）が想定しているものと違った時にエラーを返す。
+52-56行目では、filterdataメソッドを呼び出した時に、指定した引数（オプション）が想定しているものと違った時にエラーを返す。引数はdownsampleはbool値、それ以外は数値である必要がある。
 ```
 if ( ! is.numeric(mintotal) ) stop( "mintotal has to be a positive number" ) else if ( mintotal <= 0 ) stop( "mintotal has to be a positive number" )
 if ( ! is.numeric(minexpr) ) stop( "minexpr has to be a non-negative number" ) else if ( minexpr < 0 ) stop( "minexpr has to be a non-negative number" )
