@@ -3,8 +3,9 @@ RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するための
 ### 目次
 [(0) Rスクリプト・データの準備
 ](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#0-r%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AE%E6%BA%96%E5%82%99)  
-[(1) 前処理](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#1-%E5%89%8D%E5%87%A6%E7%90%86)
-[(2) k-means clustering](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#2-k-means-clustering)
+[(1) 前処理](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#1-%E5%89%8D%E5%87%A6%E7%90%86)  
+[(2) k-means clustering](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#2-k-means-clustering)  
+
 ***
 ### (0) Rスクリプト・データの準備
 Rがすでにインストール済み。Windows10 OS上での実行を想定。  
@@ -162,6 +163,22 @@ y <- clustfun(object@fdata,clustnr,bootnr,metric,do.gap,SE.method,SE.factor,B.ga
 105行目で、k-means clusteringを行う際のクラスタ数（clustnr）をチェックする。2以上である必要がある。デフォルトでは、20クラスタに設定されている。
 ```
 if ( clustnr < 2) stop("Choose clustnr > 1")
+```
+***
+### (3) t-SNE mapの作成
+
+***
+### (4) RaceIDによるOutliersの同定・クラスタリング
+次に、SCseqクラスのfindoutliersメソッドを呼び出し、実行する。
+```
+# detect outliers and redefine clusters
+sc <- findoutliers(sc, outminc=5,outlg=2,probthr=1e-3,thr=2**-(1:40),outdistquant=.75)
+```
+「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。
+findoutliersメソッドは230-342行目に記述されている。
+240行目で、object@outlierparスロットに各クライテリアを代入する。
+```
+object@outlierpar <- list( outminc=outminc,outlg=outlg,probthr=probthr,thr=thr,outdistquant=outdistquant )
 ```
 
 
