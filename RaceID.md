@@ -1,1 +1,1 @@
-RaceID is an algorithm for the identification of rare and abundant cell types from single cell transcriptome data. The method is based on transcript counts obtained with unique molecular identifies. 
+RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するアルゴリズムです。ここでは、RaceIDのR scriptを紐解きながら、アルゴリズムの内容について概説したいと思います。
