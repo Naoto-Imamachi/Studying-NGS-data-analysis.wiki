@@ -5,8 +5,9 @@ RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するための
 ](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#0-r%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AE%E6%BA%96%E5%82%99)  
 [(1) 前処理](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#1-%E5%89%8D%E5%87%A6%E7%90%86)  
 [(2) k-means clustering](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#2-k-means-clustering)  
-[(3) t-SNE mapの作成](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#3-t-sne-map%E3%81%AE%E4%BD%9C%E6%88%90)  
-[(4) RaceIDによるOutliersの同定・クラスタリング](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#4-raceid%E3%81%AB%E3%82%88%E3%82%8Boutliers%E3%81%AE%E5%90%8C%E5%AE%9A%E3%82%AF%E3%83%A9%E3%82%B9%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0)  
+[(3) RaceIDによるOutliersの同定・クラスタリング](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#4-raceid%E3%81%AB%E3%82%88%E3%82%8Boutliers%E3%81%AE%E5%90%8C%E5%AE%9A%E3%82%AF%E3%83%A9%E3%82%B9%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0)  
+[(4) t-SNE mapの作成](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#3-t-sne-map%E3%81%AE%E4%BD%9C%E6%88%90)  
+
 
 ***
 ### (0) Rスクリプト・データの準備
@@ -108,40 +109,40 @@ SCseqクラスで定義されたsc@expdata, sc@ndata, sc@fdataの各スロット
 filterdataメソッドは49-72行目に記述されている。  
 52-56行目では、filterdataメソッドを呼び出した時に、指定した引数（オプション）が想定しているものと違った時にエラーを返す。引数はdownsampleはbool値、それ以外は数値である必要がある。
 ```
-if ( ! is.numeric(mintotal) ) stop( "mintotal has to be a positive number" ) else if ( mintotal <= 0 ) stop( "mintotal has to be a positive number" )
-if ( ! is.numeric(minexpr) ) stop( "minexpr has to be a non-negative number" ) else if ( minexpr < 0 ) stop( "minexpr has to be a non-negative number" )
-if ( ! is.numeric(minnumber) ) stop( "minnumber has to be a non-negative integer number" ) else if ( round(minnumber) != minnumber | minnumber < 0 ) stop( "minnumber has to be a non-negative integer number" )
-if ( ! ( is.numeric(downsample) | is.logical(downsample) ) ) stop( "downsample has to be logical (TRUE/FALSE)" )
-if ( ! is.numeric(dsn) ) stop( "dsn has to be a positive integer number" ) else if ( round(dsn) != dsn | dsn <= 0 ) stop( "dsn has to be a positive integer number" )
+> if ( ! is.numeric(mintotal) ) stop( "mintotal has to be a positive number" ) else if ( mintotal <= 0 ) stop( "mintotal has to be a positive number" )
+> if ( ! is.numeric(minexpr) ) stop( "minexpr has to be a non-negative number" ) else if ( minexpr < 0 ) stop( "minexpr has to be a non-negative number" )
+> if ( ! is.numeric(minnumber) ) stop( "minnumber has to be a non-negative integer number" ) else if ( round(minnumber) != minnumber | minnumber < 0 ) stop( "minnumber has to be a non-negative integer number" )
+> if ( ! ( is.numeric(downsample) | is.logical(downsample) ) ) stop( "downsample has to be logical (TRUE/FALSE)" )
+> if ( ! is.numeric(dsn) ) stop( "dsn has to be a positive integer number" ) else if ( round(dsn) != dsn | dsn <= 0 ) stop( "dsn has to be a positive integer number" )
 ```
 57行目で、object@filterparスロットに各クライテリアを代入する。
 ```
-object@filterpar <- list(mintotal=mintotal, minexpr=minexpr, minnumber=minnumber, maxexpr=maxexpr, downsample=downsample, dsn=dsn)
+> object@filterpar <- list(mintotal=mintotal, minexpr=minexpr, minnumber=minnumber, maxexpr=maxexpr, downsample=downsample, dsn=dsn)
 ```
 58行目で、全遺伝子にマッピングされたリード数が3000リードを超えているサンプルの列だけを抽出して、object@ndataスロットに代入する。
 mintotalはリード数の和を表しており、デフォルトでは3000リードに設定されている。
 ```
-object@ndata <- object@expdata[,apply(object@expdata,2,sum,na.rm=TRUE) >= mintotal]
+> object@ndata <- object@expdata[,apply(object@expdata,2,sum,na.rm=TRUE) >= mintotal]
 ```
 59-65行目で、各遺伝子のリード数のノーマライズを行う。デフォルトでは、各遺伝子のリード数を全遺伝子の総リード数で割り、全サンプルの総リード数の中央値をかける。さらに、0.1をpseudocountとして足し合わせる。そうすることで、Fold-changeを計算するときに外れ値をださないようにする。他に、ダウンサンプリング法も用意されており、この場合、mintotalで指定した3000リードに各サンプルがなるようにダウンサンプリングが行われる。フィルタリングされたデータは、object@ndataスロットに代入される。
 ```
-if ( downsample ){
-    set.seed(rseed)
-    object@ndata <- downsample(object@expdata,n=mintotal,dsn=dsn)
-}else{
-    x <- object@ndata
-    object@ndata <- as.data.frame( t(t(x)/apply(x,2,sum))*median(apply(x,2,sum,na.rm=TRUE)) + .1 )
-}
+> if ( downsample ){
+>     set.seed(rseed)
+>     object@ndata <- downsample(object@expdata,n=mintotal,dsn=dsn)
+> }else{
+>     x <- object@ndata
+>     object@ndata <- as.data.frame( t(t(x)/apply(x,2,sum))*median(apply(x,2,sum,na.rm=TRUE)) + .1 )
+> }
 ```
 66, 67行目で、各遺伝子のノーマライズした値がminexpr（デフォルトで5）以下のサンプルの数をカウントし、その数がminnumber（デフォルトで1）以上である場合、その遺伝子を解析対象から除外する。
 ```
-x <- object@ndata
-object@fdata <- x[apply(x>=minexpr,1,sum,na.rm=TRUE) >= minnumber,]
+> x <- object@ndata
+> object@fdata <- x[apply(x>=minexpr,1,sum,na.rm=TRUE) >= minnumber,]
 ```
 68, 69行目で、全サンプル中で各遺伝子のノーマライズした値の最大値を抽出し、その値がmaxexpr（デフォルトで500）以上の遺伝子を解析対象から除外する。
 ```
-x <- object@fdata
-object@fdata <- x[apply(x,1,max,na.rm=TRUE) < maxexpr,]
+> x <- object@fdata
+> object@fdata <- x[apply(x,1,max,na.rm=TRUE) < maxexpr,]
 ```
 最終的にフィルタリングされたデータはobject@fdataスロットに代入される。
 ***
@@ -149,38 +150,51 @@ object@fdata <- x[apply(x,1,max,na.rm=TRUE) < maxexpr,]
 次に、SCseqクラスのclustexpメソッドを呼び出し、実行する。
 ```
 # k-means clustering
-sc <- clustexp(sc, clustnr=20,bootnr=50,metric="pearson",do.gap=TRUE,SE.method="Tibs2001SEmax",SE.factor=.25,B.gap=50,cln=0,rseed=17000)
+> sc <- clustexp(sc, clustnr=20,bootnr=50,metric="pearson",do.gap=TRUE,SE.method="Tibs2001SEmax",SE.factor=.25,B.gap=50,cln=0,rseed=17000)
 ```
 「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。
 clustexpメソッドは205-226行目に記述されている。
 218行目で、object@clusterparスロットに各クライテリアを代入する。
 ```
-object@clusterpar <- list(clustnr=clustnr,bootnr=bootnr,metric=metric,do.gap=do.gap,SE.method=SE.method,SE.factor=SE.factor,B.gap=B.gap,cln=cln,rseed=rseed)
+> object@clusterpar <- list(clustnr=clustnr,bootnr=bootnr,metric=metric,do.gap=do.gap,SE.method=SE.method,SE.factor=SE.factor,B.gap=B.gap,cln=cln,rseed=rseed)
 ```
 219行目で、clustfun関数を呼び出す。
 clustfun関数は103-122行目に記述されている。
 ```
-y <- clustfun(object@fdata,clustnr,bootnr,metric,do.gap,SE.method,SE.factor,B.gap,cln,rseed)
+> y <- clustfun(object@fdata,clustnr,bootnr,metric,do.gap,SE.method,SE.factor,B.gap,cln,rseed)
 ```
 105行目で、k-means clusteringを行う際のクラスタ数（clustnr）をチェックする。2以上である必要がある。デフォルトでは、20クラスタに設定されている。
 ```
-if ( clustnr < 2) stop("Choose clustnr > 1")
+> if ( clustnr < 2) stop("Choose clustnr > 1")
 ```
+###### 作成中
 ***
-### (3) t-SNE mapの作成
-
-***
-### (4) RaceIDによるOutliersの同定・クラスタリング
+### (3) RaceIDによるOutliersの同定・クラスタリング
 次に、SCseqクラスのfindoutliersメソッドを呼び出し、実行する。
 ```
 # detect outliers and redefine clusters
-sc <- findoutliers(sc, outminc=5,outlg=2,probthr=1e-3,thr=2**-(1:40),outdistquant=.75)
+> sc <- findoutliers(sc, outminc=5,outlg=2,probthr=1e-3,thr=2**-(1:40),outdistquant=.75)
 ```
-「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。
-findoutliersメソッドは230-342行目に記述されている。
+「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。  
+findoutliersメソッドは230-342行目に記述されている。  
 240行目で、object@outlierparスロットに各クライテリアを代入する。
 ```
-object@outlierpar <- list( outminc=outminc,outlg=outlg,probthr=probthr,thr=thr,outdistquant=outdistquant )
+> object@outlierpar <- list( outminc=outminc,outlg=outlg,probthr=probthr,thr=thr,outdistquant=outdistquant )
 ```
+242-243行目で、全サンプルでの各遺伝子の平均値と分散（それぞれlog2を取った値）を求め、mとvにそれぞれ代入する。
+```
+### calibrate background model
+> m <- log2(apply(object@fdata,1,mean))
+> v <- log2(apply(object@fdata,1,var))
+```
+244-246行目で、平均値と分散が無限小（-Inf）になる遺伝子のデータを除外する。  
+つまり、ここでは平均値と分散が0である遺伝子のデータを除いている。
+```
+> f <- m > -Inf & v > -Inf
+> m <- m[f]
+> v <- v[f]
+```
+***
+### (4) t-SNE mapの作成
 
 
