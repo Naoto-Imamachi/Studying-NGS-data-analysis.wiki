@@ -1,4 +1,6 @@
 RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するためのアルゴリズムです。ここでは、RaceIDのR scriptを紐解きながら、アルゴリズムの内容について概説したいと思います。
+[test](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID### (0) Rスクリプト・データの準備
+)
 ***
 ### (0) Rスクリプト・データの準備
 Rがすでにインストール済み。Windows10 OS上での実行を想定。  
