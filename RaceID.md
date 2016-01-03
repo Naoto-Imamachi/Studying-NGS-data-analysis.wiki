@@ -114,12 +114,12 @@ if ( ! is.numeric(dsn) ) stop( "dsn has to be a positive integer number" ) else 
 ```
 object@filterpar <- list(mintotal=mintotal, minexpr=minexpr, minnumber=minnumber, maxexpr=maxexpr, downsample=downsample, dsn=dsn)
 ```
-58行目で、全Transcriptにマッピングされたリード数が3000リードを超えているサンプルの列だけを抽出して、object@ndataスロットに代入する。
+58行目で、全遺伝子にマッピングされたリード数が3000リードを超えているサンプルの列だけを抽出して、object@ndataスロットに代入する。
 mintotalはリード数の和を表しており、デフォルトでは3000リードに設定されている。
 ```
 object@ndata <- object@expdata[,apply(object@expdata,2,sum,na.rm=TRUE) >= mintotal]
 ```
-59-65行目で、各Transcriptのリード数のノーマライズを行う。デフォルトでは、各Transcriptのリード数を全Transcriptの総リード数で割り、全サンプルの総リード数の中央値をかける。さらに、0.1をpseudocountとして足し合わせる。そうすることで、Fold-changeを計算するときに外れ値をださないようにする。他に、ダウンサンプリング法も用意されており、この場合、mintotalで指定した3000リードに各サンプルがなるようにダウンサンプリングが行われる。フィルタリングされたデータは、object@ndataスロットに代入される。
+59-65行目で、各遺伝子のリード数のノーマライズを行う。デフォルトでは、各遺伝子のリード数を全遺伝子の総リード数で割り、全サンプルの総リード数の中央値をかける。さらに、0.1をpseudocountとして足し合わせる。そうすることで、Fold-changeを計算するときに外れ値をださないようにする。他に、ダウンサンプリング法も用意されており、この場合、mintotalで指定した3000リードに各サンプルがなるようにダウンサンプリングが行われる。フィルタリングされたデータは、object@ndataスロットに代入される。
 ```
 if ( downsample ){
     set.seed(rseed)
@@ -129,3 +129,14 @@ if ( downsample ){
     object@ndata <- as.data.frame( t(t(x)/apply(x,2,sum))*median(apply(x,2,sum,na.rm=TRUE)) + .1 )
 }
 ```
+66, 67行目で、各遺伝子のノーマライズした値がminexpr（デフォルトで5）以下のサンプルの数をカウントし、その数がminnumber（デフォルトで1）以上である場合、その遺伝子を解析対象から除外する。
+```
+x <- object@ndata
+object@fdata <- x[apply(x>=minexpr,1,sum,na.rm=TRUE) >= minnumber,]
+```
+68, 69行目で、全サンプル中で各遺伝子のノーマライズした値の最大値を抽出し、その値がmaxexpr（デフォルトで500）以上の遺伝子を解析対象から除外する。
+```
+x <- object@fdata
+object@fdata <- x[apply(x,1,max,na.rm=TRUE) < maxexpr,]
+```
+最終的にフィルタリングされたデータはobject@fdataスロットに代入される。
