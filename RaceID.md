@@ -28,7 +28,7 @@ Rがすでにインストール済み。Windows10 OS上での実行を想定。
 ## input data
 > x <- read.csv("transcript_counts_intestine.xls",sep="\t",header=TRUE)
 ```
-読み込んだファイルの中身を確認すると以下のよう感じ。
+読み込んだファイルの中身を確認すると以下のような感じ。
 ```
 > head(x[,1:4])
                 GENEID      I_1      I_2      I_3
@@ -56,7 +56,8 @@ Rがすでにインストール済み。Windows10 OS上での実行を想定。
 0610009B22Rik__chr11 0610009B22Rik__chr11 1.001958 0.000000 1.001958
 ```
 Spike-in RNAの情報が含まれている場合、それらを除く必要がある。
-ここではrownameが”ERCC”（おそらく、Spike-in RNAの名前）の列を除いている。
+ここではrownameが”ERCC”（おそらく、Spike-in RNAの名前）の列を除いている。  
+**自身のデータに合わせて、「RaceID_sample.R」の11行目を書き換える必要あり。**
 ```
 # prdata: data.frame with transcript counts for all genes (rows) in all cells (columns); with rownames == gene ids; remove ERCC spike-ins 
 prdata <- x[grep("ERCC",rownames(x),invert=TRUE),-1]
