@@ -140,3 +140,14 @@ x <- object@fdata
 object@fdata <- x[apply(x,1,max,na.rm=TRUE) < maxexpr,]
 ```
 最終的にフィルタリングされたデータはobject@fdataスロットに代入される。
+***
+### (2) k-means clustering
+次に、SCseqクラスのfilterdataメソッドを呼び出し、実行する。
+```
+# k-means clustering
+sc <- clustexp(sc, clustnr=20,bootnr=50,metric="pearson",do.gap=TRUE,SE.method="Tibs2001SEmax",SE.factor=.25,B.gap=50,cln=0,rseed=17000)
+```
+205-226行目に
+```
+object@clusterpar <- list(clustnr=clustnr,bootnr=bootnr,metric=metric,do.gap=do.gap,SE.method=SE.method,SE.factor=SE.factor,B.gap=B.gap,cln=cln,rseed=rseed)
+```
