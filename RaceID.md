@@ -1,5 +1,5 @@
 RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するためのアルゴリズムです。ここでは、RaceIDのR scriptを紐解きながら、アルゴリズムの内容について概説したいと思います。
-
+***
 ### (0) Rスクリプト・データの準備
 Rがすでにインストール済み。Windows10 OS上での実行を想定。  
 [RaceIDのgithubレポジトリ](https://github.com/dgrun/RaceID)から下記のファイルをダウンロードし、デスクトップ上に置く。
@@ -10,18 +10,43 @@ Rがすでにインストール済み。Windows10 OS上での実行を想定。
 まず、RaceIDを実行するうえで必要になるR packageをあらかじめインストールしておく。
 ```
 ## install required packages (only at first time)
-install.packages(c("tsne","pheatmap","MASS","cluster","mclust","flexmix","lattice","fpc","RColorBrewer","permute","amap","locfit"))
+> install.packages(c("tsne","pheatmap","MASS","cluster","mclust","flexmix","lattice","fpc","RColorBrewer","permute","amap","locfit"))
 ```
 ファイルが置いてあるデスクトップをカレントディレクトリに指定。  
 ```
-setwd("C:/Users/Naoto/Desktop")
+> setwd("C:/Users/Naoto/Desktop")
 ```  
 
 「RaceID_class.R」を読み込む。  
 
 ```
 ## load class definition and functions    
-source("RaceID_class.R")
+> source("RaceID_class.R")
+```
+「transcript_counts_intestine.xls」ファイルを読み込む。
+```
+## input data
+> x <- read.csv("transcript_counts_intestine.xls",sep="\t",header=TRUE)
+```
+読み込んだファイルの中身を確認すると以下のよう感じ。
+```
+> head(x[,1:4])
+                GENEID      I_1      I_2      I_3
+1 0610005C13Rik__chr7 2.007853 1.001958 0.000000
+2 0610007N19Rik__chr15 0.000000 0.000000 0.000000
+3 0610007P14Rik__chr12 1.001958 0.000000 1.001958
+4 0610008F07Rik__chr2 0.000000 0.000000 0.000000
+5 0610009B14Rik__chr12 0.000000 0.000000 0.000000
+6 0610009B22Rik__chr11 1.001958 0.000000 1.001958
+```
+ここで、1列目のgeneIDをrownameに指定する。
+```
+rownames(x) <- x$GENEID
 ```
 
+# prdata: data.frame with transcript counts for all genes (rows) in all cells (columns); with rownames == gene ids; remove ERCC spike-ins 
+prdata <- x[grep("ERCC",rownames(x),invert=TRUE),-1]
+```
+
+***
 ### (1) 前処理
