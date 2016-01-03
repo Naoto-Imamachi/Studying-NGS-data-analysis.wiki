@@ -32,18 +32,32 @@ Rがすでにインストール済み。Windows10 OS上での実行を想定。
 ```
 > head(x[,1:4])
                 GENEID      I_1      I_2      I_3
-1 0610005C13Rik__chr7 2.007853 1.001958 0.000000
+1  0610005C13Rik__chr7 2.007853 1.001958 0.000000
 2 0610007N19Rik__chr15 0.000000 0.000000 0.000000
 3 0610007P14Rik__chr12 1.001958 0.000000 1.001958
-4 0610008F07Rik__chr2 0.000000 0.000000 0.000000
+4  0610008F07Rik__chr2 0.000000 0.000000 0.000000
 5 0610009B14Rik__chr12 0.000000 0.000000 0.000000
 6 0610009B22Rik__chr11 1.001958 0.000000 1.001958
 ```
 ここで、1列目のgeneIDをrownameに指定する。
 ```
-rownames(x) <- x$GENEID
+> rownames(x) <- x$GENEID
 ```
-
+再び読み込んだデータを確認すると、下記の通りになっている。  
+先ほどはrownameが数字になっていたが、geneIDに変わっているのが確認できる。
+```
+> head(x[,1:4])
+                                   GENEID      I_1      I_2      I_3
+0610005C13Rik__chr7   0610005C13Rik__chr7 2.007853 1.001958 0.000000
+0610007N19Rik__chr15 0610007N19Rik__chr15 0.000000 0.000000 0.000000
+0610007P14Rik__chr12 0610007P14Rik__chr12 1.001958 0.000000 1.001958
+0610008F07Rik__chr2   0610008F07Rik__chr2 0.000000 0.000000 0.000000
+0610009B14Rik__chr12 0610009B14Rik__chr12 0.000000 0.000000 0.000000
+0610009B22Rik__chr11 0610009B22Rik__chr11 1.001958 0.000000 1.001958
+```
+Spike-in RNAの情報が含まれている場合、それらを除く必要がある。
+ここではrownameが”ERCC”（おそらく、Spike-in RNAの名前）の列を除いている。
+```
 # prdata: data.frame with transcript counts for all genes (rows) in all cells (columns); with rownames == gene ids; remove ERCC spike-ins 
 prdata <- x[grep("ERCC",rownames(x),invert=TRUE),-1]
 ```
