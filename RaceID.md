@@ -57,12 +57,22 @@ Rがすでにインストール済み。Windows10 OS上での実行を想定。
 ```
 Spike-in RNAの情報が含まれている場合、それらを除く必要がある。
 ここではrownameが”ERCC”（おそらく、Spike-in RNAの名前）の列を除いている。  
-**自身のデータに合わせて、「RaceID_sample.R」の11行目を書き換える必要あり。**
+**自身のデータに合わせて、「RaceID_sample.R」の11行目を書き換える必要あり。**  
 また、1列目のgeneIDのデータもrownameと重複するので、合わせて削除。
 ```
 # prdata: data.frame with transcript counts for all genes (rows) in all cells (columns); with rownames == gene ids; remove ERCC spike-ins 
 > prdata <- x[grep("ERCC",rownames(x),invert=TRUE),-1]
 ```
-
+prdataのデータを確認すると、下記の通りになっている。
+```
+> head(prdata[,1:4])
+                          I_1      I_2      I_3      I_4
+0610005C13Rik__chr7  2.007853 1.001958 0.000000 5.049473
+0610007N19Rik__chr15 0.000000 0.000000 0.000000 0.000000
+0610007P14Rik__chr12 1.001958 0.000000 1.001958 3.017717
+0610008F07Rik__chr2  0.000000 0.000000 0.000000 1.001958
+0610009B14Rik__chr12 0.000000 0.000000 0.000000 0.000000
+0610009B22Rik__chr11 1.001958 0.000000 1.001958 0.000000
+```
 ***
 ### (1) 前処理
