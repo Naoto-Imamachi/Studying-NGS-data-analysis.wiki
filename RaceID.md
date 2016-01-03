@@ -80,12 +80,12 @@ prdataのデータを確認すると、下記の通りになっている。
 0610009B22Rik__chr11 1.001958 0.000000 1.001958 0.000000
 ```
 data.frame型の「prdata」からSCseqオブジェクトを生成する。
-SCseqオブジェクトは「RaceID_class.R」中で定義されている。
+SCseqは「RaceID_class.R」でS4クラスとして定義されている。
 ```
 # initialize SCseq object with transcript counts
 sc <- SCseq(prdata)
 ```
-sc@expdata, sc@ndata, sc@fdataにdata.frame型の「prdata」のデータが格納されている状態になっている。
+SCseqクラスで定義されたsc@expdata, sc@ndata, sc@fdataの各スロットにdata.frame型の「prdata」のデータが格納されている状態になっている。
 それぞれの中身を確認することもできる。
 ```
 > head(sc@expdata)
@@ -94,3 +94,8 @@ sc@expdata, sc@ndata, sc@fdataにdata.frame型の「prdata」のデータが格�
 ```
 ***
 ### (1) 前処理
+ここまでで、rawデータを用意できたので、まずはデータのフィルタリング（前処理）を行う。
+```
+# filtering of expression data
+sc <- filterdata(sc, mintotal=3000, minexpr=5, minnumber=1, maxexpr=500, downsample=FALSE, dsn=1, rseed=17000)
+```
