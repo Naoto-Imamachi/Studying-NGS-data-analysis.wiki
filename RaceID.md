@@ -4,6 +4,7 @@ RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するための
 [(0) Rスクリプト・データの準備
 ](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#0-r%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AE%E6%BA%96%E5%82%99)  
 [(1) 前処理](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#1-%E5%89%8D%E5%87%A6%E7%90%86)
+[(2) k-means clustering](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#2-k-means-clustering)
 ***
 ### (0) Rスクリプト・データの準備
 Rがすでにインストール済み。Windows10 OS上での実行を想定。  
@@ -142,12 +143,25 @@ object@fdata <- x[apply(x,1,max,na.rm=TRUE) < maxexpr,]
 最終的にフィルタリングされたデータはobject@fdataスロットに代入される。
 ***
 ### (2) k-means clustering
-次に、SCseqクラスのfilterdataメソッドを呼び出し、実行する。
+次に、SCseqクラスのclustexpメソッドを呼び出し、実行する。
 ```
 # k-means clustering
 sc <- clustexp(sc, clustnr=20,bootnr=50,metric="pearson",do.gap=TRUE,SE.method="Tibs2001SEmax",SE.factor=.25,B.gap=50,cln=0,rseed=17000)
 ```
-205-226行目に
+「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。
+clustexpメソッドは205-226行目に記述されている。
+218行目で、object@clusterparスロットに各クライテリアを代入する。
 ```
 object@clusterpar <- list(clustnr=clustnr,bootnr=bootnr,metric=metric,do.gap=do.gap,SE.method=SE.method,SE.factor=SE.factor,B.gap=B.gap,cln=cln,rseed=rseed)
 ```
+219行目で、clustfun関数を呼び出す。
+clustfun関数は103-122行目に記述されている。
+```
+y <- clustfun(object@fdata,clustnr,bootnr,metric,do.gap,SE.method,SE.factor,B.gap,cln,rseed)
+```
+105行目で、k-means clusteringを行う際のクラスタ数（clustnr）をチェックする。2以上である必要がある。デフォルトでは、20クラスタに設定されている。
+```
+if ( clustnr < 2) stop("Choose clustnr > 1")
+```
+
+
