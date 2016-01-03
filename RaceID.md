@@ -94,8 +94,10 @@ SCseqクラスで定義されたsc@expdata, sc@ndata, sc@fdataの各スロット
 ```
 ***
 ### (1) 前処理
-ここまでで、rawデータを用意できたので、まずはデータのフィルタリング（前処理）を行う。
+ここまででrawデータを用意できたので、まずはデータのフィルタリング（前処理）を行う。
+ここでは、SCseqクラスのfilterdataメソッドを呼び出し、実行している。
 ```
 # filtering of expression data
 sc <- filterdata(sc, mintotal=3000, minexpr=5, minnumber=1, maxexpr=500, downsample=FALSE, dsn=1, rseed=17000)
 ```
+「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。
