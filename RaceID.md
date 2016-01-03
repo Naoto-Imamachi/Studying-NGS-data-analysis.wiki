@@ -5,6 +5,8 @@ RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するための
 ](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#0-r%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AE%E6%BA%96%E5%82%99)  
 [(1) 前処理](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#1-%E5%89%8D%E5%87%A6%E7%90%86)  
 [(2) k-means clustering](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#2-k-means-clustering)  
+[(3) t-SNE mapの作成](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#3-t-sne-map%E3%81%AE%E4%BD%9C%E6%88%90)  
+[(4) RaceIDによるOutliersの同定・クラスタリング](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#4-raceid%E3%81%AB%E3%82%88%E3%82%8Boutliers%E3%81%AE%E5%90%8C%E5%AE%9A%E3%82%AF%E3%83%A9%E3%82%B9%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0)  
 
 ***
 ### (0) Rスクリプト・データの準備
