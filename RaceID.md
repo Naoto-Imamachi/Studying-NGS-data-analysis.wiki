@@ -119,3 +119,13 @@ mintotalはリード数の和を表しており、デフォルトでは3000リ�
 ```
 object@ndata <- object@expdata[,apply(object@expdata,2,sum,na.rm=TRUE) >= mintotal]
 ```
+59-65行目で、ダウンサンプリングを行うかどうかで条件分岐。デフォルトではダウンサンプリングを行わないので、説明は割愛する。ここでは、リードカウントのデータをノーマライズしている。
+```
+if ( downsample ){
+    set.seed(rseed)
+    object@ndata <- downsample(object@expdata,n=mintotal,dsn=dsn)
+}else{
+    x <- object@ndata
+    object@ndata <- as.data.frame( t(t(x)/apply(x,2,sum))*median(apply(x,2,sum,na.rm=TRUE)) + .1 )
+}
+```
