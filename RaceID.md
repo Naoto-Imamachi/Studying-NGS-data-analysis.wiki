@@ -5,8 +5,8 @@ RaceIDは1細胞RNA-seqデータから希少な細胞種を同定するための
 ](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#0-r%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AE%E6%BA%96%E5%82%99)  
 [(1) 前処理](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#1-%E5%89%8D%E5%87%A6%E7%90%86)  
 [(2) k-means clustering](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#2-k-means-clustering)  
-[(3) RaceIDによるOutliersの同定・クラスタリング](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#4-raceid%E3%81%AB%E3%82%88%E3%82%8Boutliers%E3%81%AE%E5%90%8C%E5%AE%9A%E3%82%AF%E3%83%A9%E3%82%B9%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0)  
-[(4) t-SNE mapの作成](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#3-t-sne-map%E3%81%AE%E4%BD%9C%E6%88%90)  
+[(3) RaceIDによるOutliersの同定・クラスタリング](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#3-raceid%E3%81%AB%E3%82%88%E3%82%8Boutliers%E3%81%AE%E5%90%8C%E5%AE%9A%E3%82%AF%E3%83%A9%E3%82%B9%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0)  
+[(4) t-SNE mapの作成](https://github.com/Naoto-Imamachi/Studying-NGS-data-analysis/wiki/RaceID#4-t-sne-map%E3%81%AE%E4%BD%9C%E6%88%90)  
 
 
 ***
@@ -193,6 +193,31 @@ findoutliersメソッドは230-342行目に記述されている。
 > f <- m > -Inf & v > -Inf
 > m <- m[f]
 > v <- v[f]
+```
+248-257行目で、xを上記で求めた平均値、yを分散として、y=x^2+x+contの式で表される回帰モデルにフィッティングさせて、回帰曲線を計算する。
+```
+> repeat{
+>     fit <- lm(v ~ m + I(m^2)) 
+>     if( coef(fit)[3] >= 0 | mm >= 3){
+>         break
+>     }
+>     mm <- mm + .5
+>     f <- m > mm
+>     m <- m[f]
+>     v <- v[f]
+> }
+```
+258行目で、object@backgroundスロットに空のリストを代入する。
+```
+> object@background <- list()
+```
+259行目で、object@background$vfitに回帰曲線の計算結果を代入する。
+```
+> object@background$vfit <- fit
+```
+260行目で、
+```
+> object@background$lvar <- function(x,object) 2**(coef(object@background$vfit)[1] + log2(x)*coef(object@background$vfit)[2] + coef(object@background$vfit)[3] * log2(x)**2)
 ```
 ***
 ### (4) t-SNE mapの作成
