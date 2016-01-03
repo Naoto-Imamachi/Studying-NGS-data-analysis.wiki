@@ -74,5 +74,18 @@ prdataのデータを確認すると、下記の通りになっている。
 0610009B14Rik__chr12 0.000000 0.000000 0.000000 0.000000
 0610009B22Rik__chr11 1.001958 0.000000 1.001958 0.000000
 ```
+data.frame型の「prdata」からSCseqオブジェクトを生成する。
+SCseqオブジェクトは「RaceID_class.R」中で定義されている。
+```
+# initialize SCseq object with transcript counts
+sc <- SCseq(prdata)
+```
+sc@expdata, sc@ndata, sc@fdataにdata.frame型の「prdata」のデータが格納されている状態になっている。
+それぞれの中身を確認することもできる。
+```
+> head(sc@expdata)
+> head(sc@ndata)
+> head(sc@fdata)
+```
 ***
 ### (1) 前処理
