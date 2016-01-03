@@ -194,7 +194,7 @@ findoutliersメソッドは230-342行目に記述されている。
 > m <- m[f]
 > v <- v[f]
 ```
-248-257行目で、xを上記で求めた平均値、yを分散として、y=x^2+x+contの式で表される回帰モデルにフィッティングさせて、回帰曲線を計算する。
+248-257行目で、xを上記で求めた平均値、yを分散として、y=a*x^2+b*x+cの式で表される回帰モデルにフィッティングさせて、回帰曲線を計算する。
 ```
 > repeat{
 >     fit <- lm(v ~ m + I(m^2)) 
@@ -215,10 +215,35 @@ findoutliersメソッドは230-342行目に記述されている。
 ```
 > object@background$vfit <- fit
 ```
-260行目で、
+260行目で、 object@background$lvarに定義した関数を代入する。  
+y=a*x^2+b*x+c　　
+coef(object@background$vfit)[1]がa、  
+coef(object@background$vfit)[2]がb、  
+coef(object@background$vfit)[3]がc  
+に該当する。
 ```
 > object@background$lvar <- function(x,object) 2**(coef(object@background$vfit)[1] + log2(x)*coef(object@background$vfit)[2] + coef(object@background$vfit)[3] * log2(x)**2)
 ```
+261行目で、object@background$lsizeに定義した関数を代入する。  
+xには、クラスタに含まれる各遺伝子の発現量の平均値が代入される。
+```
+> object@background$lsize <- function(x,object) x**2/(max(x + 1e-6,object@background$lvar(x,object)) - x)
+```
+269行目で、k-mean clusteringの結果から、nと一致するクラスタに含まれるサンプル（細胞種）を選抜する（各クラスタごとに評価していく）。
+```
+> x <- object@fdata[,object@kmeans$kpart == n]
+```
+270行目で、選抜したクラスタ（細胞種）の中で、outminc（デフォルトで5）を超える発現量を持つ遺伝子のみを抽出する。
+```
+> x <- x[apply(x,1,max) > outminc,]
+```
+271行目で、
+負の二項分布（Γ(x+n)/(Γ(n) x!) p^n (1-p)^x）を仮定。
+round(x,0)は、小数点以下を丸めた発現量のベクトル（各細胞種ごと）。
+```
+> z <- t( apply(x,1,function(x){ apply( cbind( pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) , 1 - pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) ),1, min) } ) )
+```
+
 ***
 ### (4) t-SNE mapの作成
 
