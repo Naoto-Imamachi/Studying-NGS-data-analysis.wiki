@@ -119,7 +119,7 @@ mintotalはリード数の和を表しており、デフォルトでは3000リ�
 ```
 object@ndata <- object@expdata[,apply(object@expdata,2,sum,na.rm=TRUE) >= mintotal]
 ```
-59-65行目で、各Transcriptのリード数のノーマライズを行う。デフォルトでは、各Transcriptのリード数を全Transcriptの総リード数で割り、さらに全サンプルの総リード数の中央値をかける。他に、ダウンサンプリング法も用意されており、この場合、mintotalで指定した3000リードに各サンプルがなるようにダウンサンプリングが行われる。
+59-65行目で、各Transcriptのリード数のノーマライズを行う。デフォルトでは、各Transcriptのリード数を全Transcriptの総リード数で割り、さらに全サンプルの総リード数の中央値をかける。他に、ダウンサンプリング法も用意されており、この場合、mintotalで指定した3000リードに各サンプルがなるようにダウンサンプリングが行われる。フィルタリングされたデータは、object@ndataスロットに代入される。
 ```
 if ( downsample ){
     set.seed(rseed)
