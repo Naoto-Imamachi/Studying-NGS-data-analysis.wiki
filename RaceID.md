@@ -8,10 +8,15 @@ Windows10 OS上での実行を想定。
 * transcript_counts_intestine.xls
 
 ファイルが置いてあるデスクトップをカレントディレクトリに指定。  
-`setwd("C:/Users/Naoto/Desktop")`  
+```
+setwd("C:/Users/Naoto/Desktop")
+```  
 
 「RaceID_class.R」を読み込む。  
-`## load class definition and functions
-source("RaceID_class.R")`
+
+```
+## load class definition and functions    
+source("RaceID_class.R")
+```
 
 ### (1) 前処理
