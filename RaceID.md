@@ -110,4 +110,12 @@ if ( ! is.numeric(minnumber) ) stop( "minnumber has to be a non-negative integer
 if ( ! ( is.numeric(downsample) | is.logical(downsample) ) ) stop( "downsample has to be logical (TRUE/FALSE)" )
 if ( ! is.numeric(dsn) ) stop( "dsn has to be a positive integer number" ) else if ( round(dsn) != dsn | dsn <= 0 ) stop( "dsn has to be a positive integer number" )
 ```
-57行目
+57行目で、object@filterparスロットに各クライテリアを代入する。
+```
+object@filterpar <- list(mintotal=mintotal, minexpr=minexpr, minnumber=minnumber, maxexpr=maxexpr, downsample=downsample, dsn=dsn)
+```
+58行目で、全Transcriptにマッピングされたリード数が3000リードを超えているサンプルの列だけを抽出して、object@ndataスロットに代入する。
+mintotalはリード数の和を表しており、デフォルトでは3000リードに設定されている。
+```
+object@ndata <- object@expdata[,apply(object@expdata,2,sum,na.rm=TRUE) >= mintotal]
+```
