@@ -336,7 +336,22 @@ stestは265行目でrep(0,length(thr))と定義されており、40個の0から
 ```
 > cols <- names(object@fdata)
 ```
-
+283行目で、サンプル間での相関係数のデータをdata.frame型としてdiに代入する。
+```
+> di <- as.data.frame(object@distances)
+```
+285行目で、colsから特定のクラスタのデータのみを抽出してtcolに代入する。
+```
+> tcol <- cols[object@kmeans$kpart == i]
+```
+286行目で、
+outはoutlier geneを2遺伝子以上含む希少な細胞種の名前（ID）のリストで、  
+tcolは特定のクラスタの細胞種の名前（ID）のリストである。  
+###### よくわからない
+```
+> if ( sum(!(tcol %in% out)) > 1 ) clp2p.cl <- append(clp2p.cl,as.vector(t(di[tcol[!(tcol %in% out)],tcol[!(tcol %in% out)]])))
+```
+outに含まれる希少な細胞種の名前（ID）が2種類以上ある場合、296行目以降が実行される。
 ```
 > 
 ```
