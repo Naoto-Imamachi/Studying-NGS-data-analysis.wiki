@@ -216,16 +216,19 @@ findoutliersメソッドは230-342行目に記述されている。
 > object@background$vfit <- fit
 ```
 260行目で、 object@background$lvarに定義した関数を代入する。  
-y=a*x^2+b*x+c　　
+二次関数 y=a*x^2+b*x+c  
 coef(object@background$vfit)[1]がa、  
 coef(object@background$vfit)[2]がb、  
 coef(object@background$vfit)[3]がc  
-に該当する。
+に該当する。  
+また、xはlog2をとっている。  
+この関数を用いて、Backgroundの分散値を求める？
 ```
 > object@background$lvar <- function(x,object) 2**(coef(object@background$vfit)[1] + log2(x)*coef(object@background$vfit)[2] + coef(object@background$vfit)[3] * log2(x)**2)
 ```
 261行目で、object@background$lsizeに定義した関数を代入する。  
-xには、クラスタに含まれる各遺伝子の発現量の平均値が代入される。
+xには、クラスタに含まれる各遺伝子の発現量の平均値が代入される。二次関数モデルの値と平均値のうち大きい値を選択する。
+平均的な分散よりも大きければ、分母が大きくなり結果として値が
 ```
 > object@background$lsize <- function(x,object) x**2/(max(x + 1e-6,object@background$lvar(x,object)) - x)
 ```
@@ -233,17 +236,28 @@ xには、クラスタに含まれる各遺伝子の発現量の平均値が代�
 ```
 > x <- object@fdata[,object@kmeans$kpart == n]
 ```
-270行目で、選抜したクラスタ（細胞種）の中で、outminc（デフォルトで5）を超える発現量を持つ遺伝子のみを抽出する。
+270行目で、選抜したクラスタ（細胞種）の中で、outminc（デフォルトで5）を超える発現量を（最大値と比較して）持つ遺伝子のみを抽出する。  
+フィルタリングの過程で選抜してきているので、やる意味が無い？
 ```
 > x <- x[apply(x,1,max) > outminc,]
 ```
 271行目で、
-負の二項分布（Γ(x+n)/(Γ(n) x!) p^n (1-p)^x）を仮定。
+apply関数を使って、各遺伝子（各行）ごとに関数を当てはめる。
+mean(x)は各遺伝子における発現量の平均値。
+負の二項分布（Γ(x+n)/(Γ(n) x!) p^n (1-p)^x）を仮定。  
+muに平均、sizeに分散を代入し、各遺伝子の発現量の分布が外れているかどうか確認する。
 round(x,0)は、小数点以下を丸めた発現量のベクトル（各細胞種ごと）。
+各遺伝子について、各サンプルにおける発現量が想定される負の二項分布からどれだけ外れているか確認する。
+各サンプルのうち、値が小さいものが採択される。つまり、最も大きく外れているサンプルのP値がzに代入される。
+data.frame型で、各遺伝子が行、P, 1-Pの列からなる。
 ```
 > z <- t( apply(x,1,function(x){ apply( cbind( pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) , 1 - pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) ),1, min) } ) )
 ```
-
+各サンプルに含まれる全遺伝子のP値は、多重検定になっているので、BH法で補正する。  
+P値が小さい順に並べ、
+```
+> cp <- apply(z,2,function(x){ y <- p.adjust(x,method="BH"); y <- y[order(y,decreasing=FALSE)]; return(y[outlg]);})
+```
 ***
 ### (4) t-SNE mapの作成
 
