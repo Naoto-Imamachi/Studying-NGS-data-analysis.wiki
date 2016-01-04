@@ -167,7 +167,40 @@ clustfun関数は103-122行目に記述されている。
 ```
 > if ( clustnr < 2) stop("Choose clustnr > 1")
 ```
-
+106行目で、dist.gen関数を呼び出している。  
+dist.gen関数は、99行目で定義されている。  
+metric（method）はデフォルトでpearsonが指定されている。  
+t(x)を2回使用しているが、結果的に元に戻した形になるので、不必要な行列変換ではないか？  
+dist.gen関数内では、methodにpearsonを指定しているので、as.dist( 1 - cor(t(x),method=method,...)が実行される。  
+各サンプル同士の相関係数を算出し、matrix型で出力されるが、as.dist関数を使うことで、同じサンプル同士を比較した時の相関係数の結果を除外する。  
+計算結果はdiに代入される。
+```
+> di <- dist.gen(t(x),method=metric)
+#dist.gen function
+> dist.gen <- function(x,method="euclidean", ...) if ( method %in% c("spearman","pearson","kendall") ) as.dist( 1 - cor(t(x),method=method,...) ) else dist(x,method=method,...)
+```
+107行目以降で、条件分岐。
+do.gapとclnはそれぞれTRUE, 0が代入されているので、
+110-112行目が実行される。  
+111行目で、clusterライブラリのclusGap関数を呼び出している。  
+clustnr（クラスタ数）はデフォルトで20に、B.gap（試行回数）はデフォルトで50に設定されている。
+```
+> gpr <- clusGap(as.matrix(di), FUN = kmeans, K.max = clustnr, B = B.gap)
+```
+116行目で、
+gpr$Tab[,3]がGapを、gpr$Tab[,4]が標準誤差を表している（ブートストラップ法を用いて50回試行しているのでばらつきが出せる）。  
+デフォルトでSE.methodはTibs2001SEmax、SE.factorは0.25が指定されている。  
+結果として、Gapスコアが最大となり、かつ標準誤差（SE）が0.25を超えないクラスタ数がcln（クラスタ数）に代入される。
+```
+> if ( cln == 0 ) cln <- maxSE(gpr$Tab[,3],gpr$Tab[,4],method=SE.method,SE.factor)
+```
+クラスタ数が2以上になるケースでは、119行目が実行される。  
+ここでは、clusterboot関数を呼び出している。  
+diは各サンプル間の相関係数のデータ、bootnr（デフォルトで50回）は試行回数、clustermethodにKmeansCBI関数が指定されている。  
+KmeansCBI関数は、124-141行目で定義されている。
+```
+> clb <- clusterboot(di,B=bootnr,distances=FALSE,bootmethod="boot",clustermethod=KmeansCBI,krange=cln,scaling=FALSE,multipleboot=FALSE,bscompare=TRUE,seed=rseed)
+```
 ###### 作成中
 ***
 ### (3) RaceIDによるOutliersの同定・クラスタリング
@@ -253,7 +286,7 @@ muに平均、sizeに分散を代入し、各遺伝子の発現量の分布が�
 round(x,0)は、小数点以下を丸めた発現量のベクトル（各細胞種ごと）。
 各遺伝子について、各サンプルにおける発現量が想定される負の二項分布からどれだけ外れているか(50%からどれだけ外れているかどうか)を確認する。  
 各サンプルのうち、値が小さいものが採択される。つまり、最も大きく外れているサンプルのP値がzに代入される。  
-zはlist型で、各遺伝子が行、サンプルの列からなり、各値はP値を表している。
+zはmatrix型で、各遺伝子が行、サンプルの列からなり、各値はP値を表している。
 ```
 > z <- t( apply(x,1,function(x){ apply( cbind( pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) , 1 - pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) ),1, min) } ) )
 ```
