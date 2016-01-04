@@ -195,11 +195,19 @@ gpr$Tab[,3]がGapを、gpr$Tab[,4]が標準誤差を表している（ブート�
 > if ( cln == 0 ) cln <- maxSE(gpr$Tab[,3],gpr$Tab[,4],method=SE.method,SE.factor)
 ```
 クラスタ数が2以上になるケースでは、119行目が実行される。  
-ここでは、clusterboot関数を呼び出している。  
+ここでは、fpcライブラリのclusterboot関数を呼び出している。  
 diは各サンプル間の相関係数のデータ、bootnr（デフォルトで50回）は試行回数、clustermethodにKmeansCBI関数が指定されている。  
-KmeansCBI関数は、124-141行目で定義されている。
+KmeansCBI関数は、124-141行目で定義されている（fpcライブラリで用意されているのに、独自に関数を定義しているのはなぜ？改良している？）。
 ```
 > clb <- clusterboot(di,B=bootnr,distances=FALSE,bootmethod="boot",clustermethod=KmeansCBI,krange=cln,scaling=FALSE,multipleboot=FALSE,bscompare=TRUE,seed=rseed)
+```
+220行目で、object@kmeans$kpartにクラスタの番号を代入している。
+```
+> object@kmeans <- list(kpart=y$clb$result$partition, jaccard=y$clb$bootmean, gap=y$gpr)
+```
+221行目で、各サンプル間での相関係数のデータをobject@distancesスロットに代入している。
+```
+> object@distances <- as.matrix( y$di )
 ```
 ###### 作成中
 ***
