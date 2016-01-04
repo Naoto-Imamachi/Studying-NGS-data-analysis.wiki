@@ -167,6 +167,7 @@ clustfun関数は103-122行目に記述されている。
 ```
 > if ( clustnr < 2) stop("Choose clustnr > 1")
 ```
+
 ###### 作成中
 ***
 ### (3) RaceIDによるOutliersの同定・クラスタリング
@@ -177,6 +178,7 @@ clustfun関数は103-122行目に記述されている。
 ```
 「RaceID_class.R」から具体的にどのような処理がなされているか見ていく。  
 findoutliersメソッドは230-342行目に記述されている。  
+（i）バックグラウンドモデルの構築
 240行目で、object@outlierparスロットに各クライテリアを代入する。
 ```
 > object@outlierpar <- list( outminc=outminc,outlg=outlg,probthr=probthr,thr=thr,outdistquant=outdistquant )
@@ -232,6 +234,7 @@ xには、クラスタに含まれる各遺伝子の発現量の平均値が代�
 ```
 > object@background$lsize <- function(x,object) x**2/(max(x + 1e-6,object@background$lvar(x,object)) - x)
 ```
+（ii）outlier genesの同定
 269行目で、k-mean clusteringの結果から、nと一致するクラスタに含まれるサンプル（細胞種）を選抜する（各クラスタごとに評価していく）。
 ```
 > x <- object@fdata[,object@kmeans$kpart == n]
@@ -245,20 +248,58 @@ xには、クラスタに含まれる各遺伝子の発現量の平均値が代�
 apply関数を使って、各遺伝子（各行）ごとに関数を当てはめる。
 mean(x)は各遺伝子における発現量の平均値。
 負の二項分布（Γ(x+n)/(Γ(n) x!) p^n (1-p)^x）を仮定。  
+（一般的に、RNA-seqの発現量のばらつきは負の二項分布に従うことが先行研究により明らかになっているため。）
 muに平均、sizeに分散を代入し、各遺伝子の発現量の分布が外れているかどうか確認する。
 round(x,0)は、小数点以下を丸めた発現量のベクトル（各細胞種ごと）。
-各遺伝子について、各サンプルにおける発現量が想定される負の二項分布からどれだけ外れているか確認する。
-各サンプルのうち、値が小さいものが採択される。つまり、最も大きく外れているサンプルのP値がzに代入される。
-data.frame型で、各遺伝子が行、P, 1-Pの列からなる。
+各遺伝子について、各サンプルにおける発現量が想定される負の二項分布からどれだけ外れているか(50%からどれだけ外れているかどうか)を確認する。  
+各サンプルのうち、値が小さいものが採択される。つまり、最も大きく外れているサンプルのP値がzに代入される。  
+zはlist型で、各遺伝子が行、サンプルの列からなり、各値はP値を表している。
 ```
 > z <- t( apply(x,1,function(x){ apply( cbind( pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) , 1 - pnbinom(round(x,0),mu=mean(x),size=object@background$lsize(mean(x),object)) ),1, min) } ) )
 ```
+272行目で、
 各サンプルに含まれる全遺伝子のP値は、多重検定になっているので、BH法で補正する。  
-P値が小さい順に並べ、
+outlgはoutlier geneの最小の数を定義したもので、デフォルトでは2遺伝子以上に設定されている。  
+これはつまり、各サンプルで2遺伝子以上発現量が大幅に変化している遺伝子を含む細胞種を選抜している。  
+そのため、ここではP値が小さい順に並べて、全体でP値が2番目に小さい遺伝子のP値をcpに代入している。  
+cpはvector型で、それぞれ各サンプルにおけるP値（ここではP値が2番目に小さい遺伝子のP値）を表している。
 ```
 > cp <- apply(z,2,function(x){ y <- p.adjust(x,method="BH"); y <- y[order(y,decreasing=FALSE)]; return(y[outlg]);})
 ```
+273行目で、計算したP値がprobthr（デフォルトでp < 1e-3）で設定したクライテリアを下回っているかどうか確認する。  
+fには、TRUE/FALSEのブール値のvector型が代入される。
+```
+> f <- cp < probthr
+```
+274行目で、各サンプルのP値がvector型でcprobsに代入される。
+```
+> cprobs <- append(cprobs,cp)
+```
+275行目で、sum(f)でTRUEの数をカウント。P値の条件を満たした数（サンプル数）が1細胞種以上あるかどうか確認。　　
+names(x)[f]でoutlier geneを2遺伝子以上含む希少な細胞種の名前（ID）をoutに代入する（vector型）。
+```
+> if ( sum(f) > 0 ) out <- append(out,names(x)[f])
+```
+276行目で、各P値を下回るoutlier genesを2つ以上含む細胞種の数をカウントしている。P値が小さくなるほど数は減少していく。分布をグラフ化した際にtailにあたる部分を概算してそこをクライテリア（probthr: デフォルトで1e-3）に定めている。
+thrはデフォルトでは2**-(1:40)からなるvector型で、P値の分布を意味している。  
+stestは265行目でrep(0,length(thr))と定義されており、40個の0からなるvectorである。
+```
+> for ( j in 1:length(thr) )  stest[j] <-  stest[j] + sum( cp < thr[j] )
+```
+277行目で、上記で求めたデータをobject@outスロットに代入する。
+```
+> object@out <-list(out=out,stest=stest,thr=thr,cprobs=cprobs)
+```
+（iii）outlier genesのクラスタリング
+282行目で、object@fdataスロット（data.frame型）から全サンプルの名前（ID）を抽出し、vector型としてcolsに代入する。
+```
+> cols <- names(object@fdata)
+```
+
+```
+> 
+```
 ***
 ### (4) t-SNE mapの作成
-
+###### 作成中
 
